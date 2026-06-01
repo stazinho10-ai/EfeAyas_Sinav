@@ -1,0 +1,67 @@
+﻿@model List<EfeAyas_Sinav.Models.Etkinlik>
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <title>Kampüs Etkinlikleri</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; display: flex; gap: 20px; }
+        .panel { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .sol { flex: 1; border-top: 5px solid #3498db; height: fit-content; }
+        .sag { flex: 2; border-top: 5px solid #2ecc71; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; box-sizing: border-box;}
+        button { width: 100%; padding: 10px; background: #3498db; color: white; border: none; cursor: pointer; border-radius: 5px; }
+        .buton-gizle { background: #e74c3c; }
+        .kart { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 5px; }
+        .buton-sil { background: #e74c3c; padding: 5px 10px; width: auto; margin-top: 10px; }
+        .kontenjan-doldu { color: red; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="panel sol">
+        <h3>Yeni Etkinlik</h3>
+        <form asp-action="Ekle" method="post">
+            <input type="text" name="Ad" placeholder="Etkinlik Adı" required>
+            <span style="color:red;" asp-validation-for="FirstOrDefault().Ad"></span>
+            
+            <input type="datetime-local" name="Tarih" required>
+            <input type="number" name="Kontenjan" placeholder="Kişi Kapasitesi" min="0" required>
+            
+            <button type="submit">Sisteme Ekle</button>
+        </form>
+        <button type="button" class="buton-gizle" onclick="gizleListeyi()">Listeyi Gizle</button>
+    </div>
+
+    <div class="panel sag" id="etkinlikListesi">
+        <h3>Yaklaşan Etkinlikler (@Model.Count)</h3>
+        @foreach(var e in Model) {
+            <div class="kart">
+                <h4 style="margin: 0; color: #2c3e50;">@e.Ad</h4>
+                <p style="margin: 5px 0; color: #7f8c8d;">Tarih: @e.Tarih.ToString("dd.MM.yyyy HH:mm")</p>
+                <p style="margin: 0; font-weight: bold;">
+                    @if(e.Kontenjan == 0) {
+                        <span class="kontenjan-doldu">KONTENJAN DOLDU</span>
+                    } else {
+                        <span>Kontenjan: @e.Kontenjan Kişi</span>
+                    }
+                </p>
+                <form asp-action="Sil" method="post" style="display: inline;">
+                    <input type="hidden" name="id" value="@e.Id" />
+                    <button type="submit" class="buton-sil">İptal Et (Sil)</button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <script>
+        function gizleListeyi() {
+            var liste = document.getElementById("etkinlikListesi");
+            if (liste.style.display === "none") {
+                liste.style.display = "flex";
+            } else {
+                liste.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
